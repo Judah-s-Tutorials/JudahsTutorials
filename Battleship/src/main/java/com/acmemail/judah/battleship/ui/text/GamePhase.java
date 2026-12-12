@@ -5,7 +5,6 @@ import static com.acmemail.judah.battleship.StatusMessages.FALSE;
 import static com.acmemail.judah.battleship.StatusMessages.HELP_END;
 import static com.acmemail.judah.battleship.StatusMessages.INVALID_ARG;
 import static com.acmemail.judah.battleship.StatusMessages.INVALID_ARG_COUNT;
-import static com.acmemail.judah.battleship.StatusMessages.INVALID_COMMAND;
 import static com.acmemail.judah.battleship.StatusMessages.NO;
 import static com.acmemail.judah.battleship.StatusMessages.OFF;
 import static com.acmemail.judah.battleship.StatusMessages.ON;
@@ -313,7 +312,7 @@ public class GamePhase implements TextPhase
     {
         Result      result      = new Result();
         result.setStatus( true );
-        String[]    args        = split( command, result );
+        String[]    args        = PrintStreamUtils.splitCommand( command, result );
         String      workCommand = args[0].trim().toUpperCase();
         switch ( workCommand )
         {
@@ -357,7 +356,7 @@ public class GamePhase implements TextPhase
      */
     private void autoUpdate( String command, Result result )
     {
-        String[]    args        = split( command, result );
+        String[]    args        = PrintStreamUtils.splitCommand( command, result );
         int         argCount    = args.length;
         if ( !result.getStatus() )
             ; // error message set by split
@@ -453,46 +452,6 @@ public class GamePhase implements TextPhase
         return result;
     }
 
-    /**
-     * Splits a string into tokens,
-     * using "," as a delimiter 
-     * and ignoring spaces.
-     * The following strings all split into: {@code [a,b]}
-     * <ul>
-     *      <li>{@code "a,b"}</li>
-     *      <li>{@code "a , b"}</li>
-     *      <li>{@code "   a   ,   b   "}</li>
-     * </ul>
-     * If toSplit is empty or blank,
-     * a one element array containing the empty string will be returned,
-     * and Result will remain unchanged.
-     * If the operation fails,
-     * a one element array containing the empty string will be returned,
-     * and the Result container will be populated
-     * with an INVALID_COMMAND error.
-     *
-     * @param toSplit   the string to be split
-     * @param result    container to populate if operation fails
-     *
-     * @return  the array of strings resulting from the split
-     */
-    private String[] split( String toSplit, Result result )
-    {
-        String[]    tokens;
-        if ( toSplit.isBlank() )
-            tokens = new String[] { "" };
-        else
-        {
-            tokens  = toSplit.split( "\\s*,\\s*");
-            if ( tokens.length == 0 )
-            {
-                tokens = new String[] { "" };
-                result.addMessage( INVALID_COMMAND, false );
-            }
-        }
-        return tokens;
-    }
-    
     /**
      * Encapsulates undo/redo logic for the auto command.
      */

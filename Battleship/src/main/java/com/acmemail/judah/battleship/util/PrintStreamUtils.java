@@ -1,6 +1,7 @@
 package com.acmemail.judah.battleship.util;
 
 import static com.acmemail.judah.battleship.StatusMessages.ARE_YOU_SURE;
+import static com.acmemail.judah.battleship.StatusMessages.INVALID_COMMAND;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -8,11 +9,14 @@ import java.io.PrintStream;
 import java.util.List;
 
 import com.acmemail.judah.battleship.BattleshipException;
+import com.acmemail.judah.battleship.Result;
 
 /**
- * This class contains methods 
- * that write strings to a PrintStream.
- * Each method flushes its output
+ * This class contains methods
+ * that write strings to a PrintStream,
+ * and a helper for splitting a text command
+ * into its constituent tokens.
+ * Each output method flushes its stream
  * prior to returning.
  */
 public class PrintStreamUtils
@@ -173,5 +177,46 @@ public class PrintStreamUtils
             throw new BattleshipException( msg, exc);
         }
         return line;
+    }
+
+    /**
+     * Splits a text command into tokens,
+     * using "," as a delimiter
+     * and ignoring spaces.
+     * The following strings all split into: {@code [a,b]}
+     * <ul>
+     *      <li>{@code "a,b"}</li>
+     *      <li>{@code "a , b"}</li>
+     *      <li>{@code "   a   ,   b   "}</li>
+     * </ul>
+     * If toSplit is empty or blank,
+     * a one element array containing the empty string will be returned,
+     * and result will remain unchanged.
+     * If the operation fails
+     * (toSplit consists solely of one or more commas,
+     * with or without interspersed whitespace),
+     * a one element array containing the empty string will be returned,
+     * and result will be populated with an INVALID_COMMAND error.
+     *
+     * @param toSplit   the string to be split
+     * @param result    container to populate if the operation fails
+     *
+     * @return  the array of strings resulting from the split
+     */
+    public static String[] splitCommand( String toSplit, Result result )
+    {
+        String[]    tokens;
+        if ( toSplit.isBlank() )
+            tokens = new String[] { "" };
+        else
+        {
+            tokens  = toSplit.split( "\\s*,\\s*");
+            if ( tokens.length == 0 )
+            {
+                tokens = new String[] { "" };
+                result.addMessage( INVALID_COMMAND, false );
+            }
+        }
+        return tokens;
     }
 }

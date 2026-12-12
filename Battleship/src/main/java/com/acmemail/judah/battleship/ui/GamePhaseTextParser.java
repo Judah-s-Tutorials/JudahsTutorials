@@ -18,6 +18,7 @@ import com.acmemail.judah.battleship.model.Cell2DView;
 import com.acmemail.judah.battleship.model.Grid2D;
 import com.acmemail.judah.battleship.model.GridCoords;
 import com.acmemail.judah.battleship.util.Command;
+import com.acmemail.judah.battleship.util.PrintStreamUtils;
 import com.acmemail.judah.battleship.util.UndoRedoManager;
 
 /**
@@ -127,7 +128,7 @@ public class GamePhaseTextParser
         Objects.requireNonNull( command, "command" );
         Objects.requireNonNull( result, "result" );
         result.setStatus( true );
-        String[]    args        = split( command, result );
+        String[]    args        = PrintStreamUtils.splitCommand( command, result );
         // Note: split will never return a 0-length array
         String      workCommand = args[0].trim().toUpperCase();
         switch ( workCommand )
@@ -203,7 +204,7 @@ public class GamePhaseTextParser
      */
     private void undo( String command, Result result )
     {
-        String[]    args        = split( command, result );
+        String[]    args        = PrintStreamUtils.splitCommand( command, result );
         if ( !result.getStatus() )
             ; // error message is already in Result
         else if ( args.length > 1 )
@@ -226,7 +227,7 @@ public class GamePhaseTextParser
      */
     private void redo( String command, Result result )
     {
-        String[]    args        = split( command, result );
+        String[]    args        = PrintStreamUtils.splitCommand( command, result );
         if ( !result.getStatus() )
             ; // error message set by split
         else if ( args.length > 1 )
@@ -253,7 +254,7 @@ public class GamePhaseTextParser
      */
     private void unattack( String command, Result result )
     {
-        String[]    args        = split( command, result );
+        String[]    args        = PrintStreamUtils.splitCommand( command, result );
         int         argCount    = args.length;
         Grid2D      grid        = null;
         Label       labelCoords = null;
@@ -300,7 +301,7 @@ public class GamePhaseTextParser
      */
     private void attack( String command, boolean isHit, Result result )
     {
-        String[]    args        = split( command, result );
+        String[]    args        = PrintStreamUtils.splitCommand( command, result );
         int         argCount    = args.length;
         Grid2D      grid        = null;
         
@@ -334,7 +335,7 @@ public class GamePhaseTextParser
      */
     private void strike( String command, Result result )
     {
-        String[]    args        = split( command, result );
+        String[]    args        = PrintStreamUtils.splitCommand( command, result );
         int         argCount    = args.length;
         Label       labelCoords;
         
@@ -369,7 +370,7 @@ public class GamePhaseTextParser
      */
     private void unstrike( String command, Result result )
     {
-        String[]    args        = split( command, result );
+        String[]    args        = PrintStreamUtils.splitCommand( command, result );
         int         argCount    = args.length;
         Label       labelCoords;
         
@@ -500,46 +501,6 @@ public class GamePhaseTextParser
             labelCoords = null;
         
         return labelCoords;
-    }
-    
-    /**
-     * Splits a string into tokens,
-     * using "," as a delimiter 
-     * and ignoring spaces.
-     * The following strings all split into: {@code [a,b]}
-     * <ul>
-     *      <li>{@code "a,b"}</li>
-     *      <li>{@code "a , b"}</li>
-     *      <li>{@code "   a   ,   b   "}</li>
-     * </ul>
-     * If toSplit is empty or blank,
-     * a one element array containing the empty string will be returned,
-     * and Result will remain unchanged.
-     * If the operation fails,
-     * a one element array containing the empty string will be returned,
-     * and the Result container will be populated 
-     * with an INVALID_COMMAND error.
-     * 
-     * @param toSplit   the string to be split
-     * @param result    container to populate if operation fails
-     * 
-     * @return  the array of strings resulting from the split
-     */
-    private String[] split( String toSplit, Result result )
-    {
-        String[]    tokens;
-        if ( toSplit.isBlank() )
-            tokens = new String[] { "" };
-        else
-        {
-            tokens  = toSplit.split( "\\s*,\\s*");
-            if ( tokens.length == 0 )
-            {
-                tokens = new String[] { "" };
-                result.addMessage( INVALID_COMMAND, false );
-            }
-        }
-        return tokens;
     }
     
     /**

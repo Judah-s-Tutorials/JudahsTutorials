@@ -408,11 +408,10 @@ public class ConfigPhase implements TextPhase
      */
     private void execCommand( String command )
     {
-        String[]    args        = split( command );
-        // Note: split will never return a 0-length array
-        String      workCommand = args[0].trim().toUpperCase();
         Result      result      = new Result();
         result.setStatus( true );
+        String[]    args        = PrintStreamUtils.splitCommand( command, result );
+        String      workCommand = args[0].trim().toUpperCase();
         switch ( workCommand )
         {
         case "?", "H", "HELP"  -> showHelp();
@@ -461,13 +460,16 @@ public class ConfigPhase implements TextPhase
     private void deploy( String command, Result result )
     {
         // deploy,num,coords,orientation[,remark]
-        String[]            args        = split( command );
+        String[]            args        =
+            PrintStreamUtils.splitCommand( command, result );
         int                 recNum      = 0;
         int                 argCount    = args.length;
         List<Proto>         toDeploy    = fleet.getToBeDeployedProtos();
         GridCoords          coords      = null;
         Orientation         orient      = null;
-        if ( argCount < 4 || argCount > 5 )
+        if ( !result.getStatus() )
+            ; // error message set by split
+        else if ( argCount < 4 || argCount > 5 )
             result.addMessage( INVALID_ARG_COUNT, false );
         else if ( (recNum = getRecNum( args[1] )) == 0 )
             result.addMessage( INVALID_REC_NUM, false );
@@ -532,11 +534,14 @@ public class ConfigPhase implements TextPhase
     private void undeploy( String command, Result result )
     {
         // undeploy,num
-        String[]            args        = split( command );
+        String[]            args        =
+            PrintStreamUtils.splitCommand( command, result );
         int                 recNum      = 0;
         int                 argCount    = args.length;
         List<Proto>         deploy      = fleet.getAllDeployedProtos();
-        if ( argCount != 2 )
+        if ( !result.getStatus() )
+            ; // error message set by split
+        else if ( argCount != 2 )
             result.addMessage( INVALID_ARG_COUNT, false );
         else if ( (recNum = getRecNum( args[1] )) <= 0 )
             result.addMessage( INVALID_REC_NUM, false );
@@ -565,26 +570,6 @@ public class ConfigPhase implements TextPhase
         lines.add( 0, CONFIG_GRID_START );
         lines.add( CONFIG_GRID_END );
         PrintStreamUtils.writeOut( outStream, lines );
-    }
-    
-    /**
-     * Splits a string into tokens,
-     * using "," as a delimiter 
-     * and ignoring spaces.
-     * The following strings all split into: {@code [a,b]}
-     * <ul>
-     *      <li>{@code "a,b"}</li>
-     *      <li>{@code "a , b"}</li>
-     *      <li>{@code "   a   ,   b   "}</li>
-     * </ul>
-     * @param toSplit   the string to be split
-     * 
-     * @return  the array of strings resulting from the split
-     */
-    private String[] split( String toSplit )
-    {
-        String[]    tokens  = toSplit.split( "\\s*,\\s*");
-        return tokens;
     }
     
     /**
